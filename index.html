@@ -1,0 +1,969 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kasturi Deo — AI Developer</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,700;0,800;1,700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:       #0c0c0f;
+  --bg2:      #111115;
+  --surface:  #16161b;
+  --surface2: #1c1c23;
+  --border:   rgba(255,255,255,0.07);
+  --border2:  rgba(255,255,255,0.12);
+  --text:     #e8e6f0;
+  --muted:    #7a7890;
+  --dim:      #3a3850;
+  --accent:   #a78bfa;
+  --accent-d: rgba(167,139,250,0.12);
+  --accent-b: rgba(167,139,250,0.25);
+  --green:    #6ee7b7;
+  --green-d:  rgba(110,231,183,0.1);
+  --blue:     #7dd3fc;
+  --sidebar:  260px;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Inter', sans-serif;
+  font-weight: 400;
+  display: flex;
+  min-height: 100vh;
+  overflow-x: hidden;
+  cursor: none;
+}
+
+/* ─── CURSOR ─── */
+#cur {
+  position: fixed; width: 8px; height: 8px;
+  background: var(--accent); border-radius: 50%;
+  pointer-events: none; z-index: 9999;
+  transform: translate(-50%,-50%);
+  transition: width .15s, height .15s, background .2s;
+}
+#cur-ring {
+  position: fixed; width: 30px; height: 30px;
+  border: 1px solid var(--accent-b); border-radius: 50%;
+  pointer-events: none; z-index: 9998;
+  transform: translate(-50%,-50%);
+  transition: width .3s, height .3s;
+}
+
+/* ─── SIDEBAR ─── */
+.sidebar {
+  position: fixed; top: 0; left: 0; bottom: 0;
+  width: var(--sidebar);
+  background: var(--bg2);
+  border-right: 1px solid var(--border);
+  display: flex; flex-direction: column;
+  padding: 44px 28px;
+  z-index: 200;
+  overflow-y: auto;
+}
+
+.sb-name {
+  font-family: 'Playfair Display', serif;
+  font-weight: 700;
+  font-size: 19px;
+  color: var(--text);
+  letter-spacing: -0.3px;
+  margin-bottom: 4px;
+}
+
+.sb-role {
+  font-size: 10.5px;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  margin-bottom: 40px;
+  line-height: 1.6;
+}
+
+.sb-nav {
+  display: flex; flex-direction: column; gap: 1px;
+  margin-bottom: 36px;
+}
+.sb-nav a {
+  display: flex; align-items: center; gap: 10px;
+  font-size: 12px; font-weight: 500;
+  letter-spacing: 0.06em; text-transform: uppercase;
+  color: var(--muted); text-decoration: none;
+  padding: 9px 12px; border-radius: 6px;
+  transition: background .18s, color .18s;
+}
+.sb-nav a .dot {
+  width: 5px; height: 5px; border-radius: 50%;
+  background: var(--dim); flex-shrink: 0;
+  transition: background .18s;
+}
+.sb-nav a:hover, .sb-nav a.active {
+  background: var(--accent-d); color: var(--accent);
+}
+.sb-nav a:hover .dot, .sb-nav a.active .dot { background: var(--accent); }
+
+.sb-rule { height: 1px; background: var(--border); margin: 4px 0 22px; }
+
+.sb-label {
+  font-size: 9.5px; font-weight: 600;
+  letter-spacing: 0.18em; text-transform: uppercase;
+  color: var(--dim); margin-bottom: 12px;
+}
+
+.sb-links { display: flex; flex-direction: column; gap: 2px; margin-bottom: 32px; }
+.sb-link {
+  display: flex; align-items: center; gap: 10px;
+  font-size: 11.5px; color: var(--muted); text-decoration: none;
+  padding: 8px 12px; border-radius: 6px;
+  transition: background .18s, color .18s;
+}
+.sb-link:hover { background: var(--surface2); color: var(--text); }
+.sb-link svg { width: 13px; height: 13px; flex-shrink: 0; opacity: 0.6; }
+.sb-link:hover svg { opacity: 1; }
+
+.sb-stats { margin-top: auto; display: flex; flex-direction: column; gap: 2px; }
+.sb-stat {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 9px 12px; border-radius: 6px;
+  background: var(--surface); border: 1px solid var(--border);
+  font-size: 11px;
+}
+.sb-stat-label { color: var(--muted); }
+.sb-stat-val { font-weight: 600; font-size: 12px; color: var(--accent); }
+
+.sb-cta {
+  display: block; margin-top: 14px;
+  border: 1px solid var(--border2);
+  background: transparent;
+  color: var(--text); font-family: 'Inter', sans-serif;
+  font-weight: 500; font-size: 12px;
+  letter-spacing: 0.06em; text-transform: uppercase;
+  text-align: center; text-decoration: none;
+  padding: 13px 20px; border-radius: 6px;
+  transition: background .2s, border-color .2s, color .2s;
+}
+.sb-cta:hover { background: var(--accent-d); border-color: var(--accent-b); color: var(--accent); }
+
+/* ─── MOBILE TOPBAR ─── */
+.topbar {
+  display: none; position: fixed;
+  top: 0; left: 0; right: 0; height: 54px;
+  background: var(--bg2); border-bottom: 1px solid var(--border);
+  align-items: center; justify-content: space-between;
+  padding: 0 20px; z-index: 300;
+}
+.topbar-name {
+  font-family: 'Playfair Display', serif;
+  font-weight: 700; font-size: 16px; color: var(--text);
+  text-decoration: none;
+}
+.topbar-btn {
+  background: none; border: none; color: var(--muted);
+  cursor: none; padding: 6px; line-height: 0;
+}
+.mob-menu {
+  display: none; position: fixed;
+  inset: 54px 0 0 0; background: var(--bg2);
+  z-index: 250; padding: 20px;
+  flex-direction: column; gap: 6px;
+  border-top: 1px solid var(--border); overflow-y: auto;
+}
+.mob-menu.open { display: flex; }
+.mob-menu a {
+  font-size: 13px; font-weight: 500; letter-spacing: 0.06em;
+  text-transform: uppercase; color: var(--muted);
+  text-decoration: none; padding: 13px 16px;
+  border-radius: 6px; border: 1px solid var(--border);
+  transition: color .18s, border-color .18s;
+}
+.mob-menu a:hover { color: var(--accent); border-color: var(--accent-b); }
+
+/* ─── MAIN ─── */
+.main { margin-left: var(--sidebar); flex: 1; min-width: 0; }
+
+/* ─── HERO ─── */
+#hero {
+  min-height: 100vh; display: flex;
+  flex-direction: column; justify-content: center;
+  padding: 80px 60px; position: relative; overflow: hidden;
+  border-bottom: 1px solid var(--border);
+}
+
+.hero-grid {
+  position: absolute; inset: 0;
+  background-image:
+    linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: radial-gradient(ellipse 80% 80% at 60% 50%, black 20%, transparent 100%);
+  pointer-events: none;
+}
+.hero-glow {
+  position: absolute; pointer-events: none;
+  width: 600px; height: 600px;
+  background: radial-gradient(circle, rgba(167,139,250,0.07) 0%, transparent 65%);
+  top: -120px; right: -80px;
+  animation: drift 12s ease-in-out infinite;
+}
+.hero-glow2 {
+  position: absolute; pointer-events: none;
+  width: 350px; height: 350px;
+  background: radial-gradient(circle, rgba(125,211,252,0.05) 0%, transparent 65%);
+  bottom: 40px; left: 10%;
+  animation: drift2 16s ease-in-out infinite;
+}
+@keyframes drift  { 0%,100%{transform:translate(0,0)} 50%{transform:translate(-24px,32px)} }
+@keyframes drift2 { 0%,100%{transform:translate(0,0)} 50%{transform:translate(24px,-24px)} }
+
+.avail {
+  display: inline-flex; align-items: center; gap: 7px;
+  background: var(--green-d); color: var(--green);
+  border: 1px solid rgba(110,231,183,0.2);
+  font-size: 10px; font-weight: 500; letter-spacing: 0.12em;
+  text-transform: uppercase; padding: 5px 12px;
+  border-radius: 99px; margin-bottom: 28px;
+  width: fit-content;
+  opacity: 0; animation: fadeUp .5s .1s ease forwards;
+}
+.avail-dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--green);
+  animation: pulse 2.2s ease-in-out infinite;
+}
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.3} }
+
+.hero-name {
+  font-family: 'Playfair Display', serif;
+  font-weight: 800;
+  font-size: clamp(52px, 8.5vw, 104px);
+  line-height: 0.93; letter-spacing: -2px;
+  color: var(--text); margin-bottom: 28px;
+  opacity: 0; animation: fadeUp .65s .22s ease forwards;
+}
+.hero-name .italic {
+  font-style: italic; color: var(--accent);
+}
+
+.hero-sub {
+  font-size: clamp(15px, 1.6vw, 18px);
+  font-weight: 300; line-height: 1.75;
+  color: var(--muted); max-width: 480px;
+  margin-bottom: 44px;
+  opacity: 0; animation: fadeUp .65s .38s ease forwards;
+}
+
+.hero-tags {
+  display: flex; flex-wrap: wrap; gap: 8px;
+  margin-bottom: 44px;
+  opacity: 0; animation: fadeUp .65s .52s ease forwards;
+}
+.hero-tag {
+  font-size: 11px; font-weight: 400;
+  letter-spacing: 0.05em; padding: 5px 13px;
+  border-radius: 4px; border: 1px solid var(--border2);
+  color: var(--muted); background: var(--surface);
+  transition: all .2s;
+}
+.hero-tag:hover { border-color: var(--accent-b); color: var(--accent); background: var(--accent-d); }
+
+.hero-actions {
+  display: flex; align-items: center; gap: 16px;
+  opacity: 0; animation: fadeUp .65s .66s ease forwards;
+}
+.btn-fill {
+  background: var(--accent); color: #0c0c0f;
+  font-family: 'Inter', sans-serif; font-weight: 600;
+  font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase;
+  padding: 13px 26px; border-radius: 4px;
+  text-decoration: none; transition: opacity .2s, transform .2s;
+  box-shadow: 0 0 32px rgba(167,139,250,0.2);
+}
+.btn-fill:hover { opacity: .88; transform: translateY(-1px); }
+.btn-ghost {
+  font-size: 12px; font-weight: 500; letter-spacing: 0.06em;
+  text-transform: uppercase; color: var(--muted);
+  text-decoration: none; display: flex; align-items: center; gap: 6px;
+  transition: color .2s;
+}
+.btn-ghost:hover { color: var(--text); }
+.btn-ghost svg { transition: transform .2s; }
+.btn-ghost:hover svg { transform: translateX(3px); }
+
+.hero-scroll-hint {
+  position: absolute; bottom: 32px; right: 60px;
+  display: flex; align-items: center; gap: 10px;
+  font-size: 10px; font-weight: 400; letter-spacing: 0.14em;
+  text-transform: uppercase; color: var(--dim);
+  opacity: 0; animation: fadeIn .6s 1.3s ease forwards;
+}
+.scroll-bar {
+  width: 36px; height: 1px; background: var(--dim);
+  position: relative; overflow: hidden;
+}
+.scroll-bar::after {
+  content: ''; position: absolute;
+  top: 0; left: -100%; width: 100%; height: 100%;
+  background: var(--accent);
+  animation: scan 2.2s ease-in-out infinite;
+}
+@keyframes scan { 0%{left:-100%} 100%{left:100%} }
+@keyframes fadeUp { from{opacity:0;transform:translateY(18px)} to{opacity:1;transform:none} }
+@keyframes fadeIn { from{opacity:0} to{opacity:1} }
+
+/* ─── MARQUEE ─── */
+.marquee {
+  background: var(--surface); padding: 14px 0;
+  overflow: hidden; border-bottom: 1px solid var(--border);
+  border-top: 1px solid var(--border);
+}
+.marquee-inner {
+  display: flex; gap: 36px; width: max-content;
+  animation: scroll 24s linear infinite;
+}
+.m-item {
+  display: flex; align-items: center; gap: 12px;
+  font-size: 10.5px; font-weight: 400; letter-spacing: 0.14em;
+  text-transform: uppercase; color: var(--dim); white-space: nowrap;
+}
+.m-item span { color: var(--accent); font-size: 7px; }
+@keyframes scroll { from{transform:translateX(0)} to{transform:translateX(-50%)} }
+
+/* ─── SHARED SECTION ─── */
+.sec { padding: 80px 60px; border-bottom: 1px solid var(--border); }
+.sec-eye {
+  display: flex; align-items: center; gap: 10px;
+  font-size: 10px; font-weight: 600; letter-spacing: 0.2em;
+  text-transform: uppercase; color: var(--accent); margin-bottom: 14px;
+}
+.sec-eye::before { content: ''; display: block; width: 16px; height: 1px; background: var(--accent); }
+.sec-title {
+  font-family: 'Playfair Display', serif;
+  font-weight: 800; font-size: clamp(30px, 4.5vw, 52px);
+  line-height: 1.05; letter-spacing: -1.5px; color: var(--text);
+}
+.sec-title em { font-style: italic; color: var(--accent); }
+
+/* ─── ABOUT ─── */
+#about { background: var(--bg2); }
+.about-grid {
+  display: grid; grid-template-columns: 1.15fr 1fr;
+  gap: 72px; align-items: start; margin-top: 52px;
+}
+.about-body {
+  font-size: 16px; font-weight: 300; line-height: 1.85;
+  color: var(--muted);
+}
+.about-body strong { color: var(--text); font-weight: 500; }
+.about-body p + p { margin-top: 18px; }
+
+.about-right { display: flex; flex-direction: column; gap: 24px; }
+.tag-label {
+  font-size: 9.5px; font-weight: 600; letter-spacing: 0.18em;
+  text-transform: uppercase; color: var(--dim); margin-bottom: 10px;
+}
+.tag-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.tag {
+  font-size: 11px; font-weight: 400;
+  padding: 5px 12px; border-radius: 4px;
+  border: 1px solid var(--border); color: var(--muted);
+  background: var(--surface); transition: all .18s;
+}
+.tag:hover { border-color: var(--accent-b); color: var(--accent); background: var(--accent-d); }
+
+.stat-grid { display: flex; flex-direction: column; gap: 4px; }
+.stat-row {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 10px 14px; background: var(--surface);
+  border: 1px solid var(--border); border-radius: 4px; font-size: 11.5px;
+}
+.stat-row-label { color: var(--muted); font-weight: 400; }
+.stat-row-val { font-weight: 600; font-size: 13px; color: var(--accent); }
+
+/* ─── PROJECTS ─── */
+#projects { background: var(--bg); }
+.proj-head {
+  display: flex; align-items: flex-end;
+  justify-content: space-between; gap: 24px;
+  margin-bottom: 48px; flex-wrap: wrap;
+}
+.proj-count {
+  font-family: 'Playfair Display', serif;
+  font-weight: 700; font-size: 72px;
+  line-height: 1; letter-spacing: -2px;
+  color: var(--surface2);
+}
+.proj-list { display: flex; flex-direction: column; gap: 2px; }
+
+.pcard {
+  background: var(--surface); border: 1px solid var(--border);
+  padding: 34px 38px; position: relative; overflow: hidden;
+  transition: border-color .22s, transform .22s, box-shadow .22s;
+  cursor: none;
+}
+.pcard:first-child { border-radius: 8px 8px 0 0; }
+.pcard:last-child  { border-radius: 0 0 8px 8px; }
+.pcard:hover {
+  border-color: rgba(167,139,250,0.35);
+  transform: translateX(4px);
+  box-shadow: 0 8px 40px rgba(0,0,0,0.3);
+  z-index: 1;
+}
+
+.pcard-bar {
+  position: absolute; left: 0; top: 0; bottom: 0; width: 2px;
+  background: linear-gradient(to bottom, var(--accent), var(--blue));
+  transform: scaleY(0); transform-origin: top;
+  transition: transform .3s ease;
+}
+.pcard:hover .pcard-bar { transform: scaleY(1); }
+
+.pcard-inner {
+  display: grid; grid-template-columns: 1fr auto;
+  gap: 32px; align-items: start;
+}
+.pcard-left { min-width: 0; }
+.pcard-right { flex-shrink: 0; display: flex; flex-direction: column; gap: 8px; }
+
+.pcard-meta {
+  display: flex; align-items: center; gap: 10px;
+  flex-wrap: wrap; margin-bottom: 12px;
+}
+.pcard-num { font-size: 10px; font-weight: 500; letter-spacing: 0.14em; color: var(--dim); }
+.badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  font-size: 10px; font-weight: 500; letter-spacing: 0.07em;
+  text-transform: uppercase; padding: 3px 9px;
+  border-radius: 3px; border: 1px solid;
+}
+.badge-purple { background: var(--accent-d); color: var(--accent); border-color: var(--accent-b); }
+.badge-blue   { background: rgba(125,211,252,0.08); color: var(--blue); border-color: rgba(125,211,252,0.2); }
+.badge-amber  { background: rgba(251,191,36,0.08); color: #fbbf24; border-color: rgba(251,191,36,0.2); }
+.badge-green  { background: var(--green-d); color: var(--green); border-color: rgba(110,231,183,0.2); }
+
+.pcard-ctx {
+  font-size: 10px; font-weight: 400; letter-spacing: 0.1em;
+  text-transform: uppercase; color: var(--dim);
+  margin-bottom: 8px;
+}
+.pcard-title {
+  font-family: 'Playfair Display', serif;
+  font-weight: 700; font-size: clamp(20px, 2.8vw, 30px);
+  letter-spacing: -0.5px; line-height: 1.1;
+  color: var(--text); margin-bottom: 12px;
+  transition: color .2s;
+}
+.pcard:hover .pcard-title { color: var(--accent); }
+
+.pcard-desc {
+  font-size: 14px; font-weight: 300; line-height: 1.75;
+  color: var(--muted); margin-bottom: 20px; max-width: 560px;
+}
+.pcard-tech { display: flex; flex-wrap: wrap; gap: 5px; }
+.tech {
+  font-size: 10px; font-weight: 400; letter-spacing: 0.05em;
+  padding: 3px 9px; border-radius: 3px;
+  background: var(--bg2); border: 1px solid var(--border);
+  color: var(--dim); transition: all .18s;
+}
+.pcard:hover .tech { border-color: rgba(167,139,250,0.15); color: var(--muted); }
+
+.pcard-link {
+  display: inline-flex; align-items: center; gap: 7px;
+  font-size: 11px; font-weight: 500; letter-spacing: 0.07em;
+  text-transform: uppercase; color: var(--muted);
+  text-decoration: none; padding: 8px 14px;
+  border: 1px solid var(--border); border-radius: 4px;
+  background: var(--bg2); white-space: nowrap;
+  transition: all .18s;
+}
+.pcard-link:hover { border-color: var(--accent-b); color: var(--accent); background: var(--accent-d); }
+.pcard-link svg { width: 12px; height: 12px; flex-shrink: 0; }
+
+.pcard-arrow {
+  position: absolute; bottom: 20px; right: 20px;
+  width: 28px; height: 28px; border-radius: 50%;
+  background: var(--bg2); border: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  color: var(--dim); transition: all .22s;
+}
+.pcard:hover .pcard-arrow {
+  background: var(--accent-d); border-color: var(--accent-b);
+  color: var(--accent); transform: rotate(45deg);
+}
+
+/* ─── CONTACT ─── */
+#contact { background: var(--bg2); text-align: center; position: relative; overflow: hidden; }
+.contact-glow {
+  position: absolute; pointer-events: none;
+  width: 700px; height: 350px;
+  background: radial-gradient(ellipse, rgba(167,139,250,0.05) 0%, transparent 70%);
+  top: 50%; left: 50%; transform: translate(-50%,-50%);
+}
+.contact-inner { position: relative; z-index: 1; }
+.contact-email {
+  font-family: 'Playfair Display', serif;
+  font-weight: 700;
+  font-size: clamp(20px, 3.5vw, 42px);
+  letter-spacing: -1px; color: var(--text);
+  text-decoration: none; display: inline-block;
+  margin: 28px 0 40px; padding-bottom: 4px;
+  border-bottom: 1px solid var(--border2);
+  transition: color .2s, border-color .2s;
+}
+.contact-email:hover { color: var(--accent); border-color: var(--accent-b); }
+.contact-socials { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+.soc-btn {
+  display: flex; align-items: center; gap: 8px;
+  padding: 10px 18px; border: 1px solid var(--border); border-radius: 4px;
+  color: var(--muted); text-decoration: none;
+  font-size: 11px; font-weight: 500; letter-spacing: 0.07em; text-transform: uppercase;
+  background: var(--surface); transition: all .18s;
+}
+.soc-btn:hover { border-color: var(--accent-b); color: var(--accent); background: var(--accent-d); }
+.soc-btn svg { width: 13px; height: 13px; }
+
+/* ─── FOOTER ─── */
+footer {
+  background: var(--bg); border-top: 1px solid var(--border);
+  padding: 24px 60px; display: flex;
+  align-items: center; justify-content: space-between;
+  font-size: 11px; font-weight: 400; letter-spacing: 0.06em; color: var(--dim);
+}
+footer a { color: var(--dim); text-decoration: none; transition: color .18s; }
+footer a:hover { color: var(--accent); }
+
+/* ─── REVEAL ─── */
+.r { opacity: 0; transform: translateY(20px); transition: opacity .6s ease, transform .6s ease; }
+.r.on { opacity: 1; transform: none; }
+.d1{transition-delay:.08s} .d2{transition-delay:.16s} .d3{transition-delay:.24s}
+.d4{transition-delay:.32s} .d5{transition-delay:.40s} .d6{transition-delay:.48s}
+
+/* ─── RESPONSIVE ─── */
+@media(max-width:860px){
+  :root{--sidebar:0px;}
+  .sidebar{display:none;}
+  .topbar{display:flex;}
+  .main{margin-left:0;padding-top:54px;}
+  .sec, #hero{padding:52px 20px;}
+  .about-grid{grid-template-columns:1fr;gap:40px;}
+  .pcard-inner{grid-template-columns:1fr;}
+  .pcard-right{align-items:flex-start;flex-direction:row;flex-wrap:wrap;}
+  footer{flex-direction:column;gap:10px;padding:20px;text-align:center;}
+  .proj-head{flex-direction:column;align-items:flex-start;gap:8px;}
+}
+</style>
+</head>
+<body>
+
+<div id="cur"></div>
+<div id="cur-ring"></div>
+
+<!-- MOBILE TOPBAR -->
+<div class="topbar">
+  <a href="#hero" class="topbar-name">Kasturi Deo</a>
+  <button class="topbar-btn" id="mobBtn">
+    <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8">
+      <line x1="2" y1="5" x2="18" y2="5"/><line x1="2" y1="10" x2="18" y2="10"/><line x1="2" y1="15" x2="18" y2="15"/>
+    </svg>
+  </button>
+</div>
+<div class="mob-menu" id="mobMenu">
+  <a href="#hero"     onclick="closeMob()">Home</a>
+  <a href="#about"    onclick="closeMob()">About</a>
+  <a href="#projects" onclick="closeMob()">Projects</a>
+  <a href="#contact"  onclick="closeMob()">Contact</a>
+</div>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sb-name">Kasturi Deo</div>
+  <div class="sb-role">AI Developer &amp; Full-Stack Engineer</div>
+
+  <nav class="sb-nav">
+    <a href="#hero"     class="active"><span class="dot"></span>Home</a>
+    <a href="#about"            ><span class="dot"></span>About</a>
+    <a href="#projects"         ><span class="dot"></span>Projects</a>
+    <a href="#contact"          ><span class="dot"></span>Contact</a>
+  </nav>
+
+  <div class="sb-rule"></div>
+  <div class="sb-label">Connect</div>
+
+  <div class="sb-links">
+    <a href="https://www.linkedin.com/in/kasturi-deo-322966330" target="_blank" class="sb-link">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 1 1 0-4.124 2.062 2.062 0 0 1 0 4.124zM7.119 20.452H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+      LinkedIn
+    </a>
+    <a href="https://github.com/devkasturi" target="_blank" class="sb-link">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.477 2 2 6.477 2 12c0 4.42 2.865 8.17 6.839 9.49.5.092.682-.217.682-.482 0-.237-.008-.866-.013-1.7-2.782.603-3.369-1.342-3.369-1.342-.454-1.155-1.11-1.462-1.11-1.462-.908-.62.069-.608.069-.608 1.003.07 1.531 1.03 1.531 1.03.892 1.529 2.341 1.087 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.11-4.555-4.943 0-1.091.39-1.984 1.029-2.683-.103-.253-.446-1.27.098-2.647 0 0 .84-.269 2.75 1.025A9.578 9.578 0 0 1 12 6.836c.85.004 1.705.114 2.504.336 1.909-1.294 2.747-1.025 2.747-1.025.546 1.377.203 2.394.1 2.647.64.699 1.028 1.592 1.028 2.683 0 3.842-2.339 4.687-4.566 4.935.359.309.678.919.678 1.852 0 1.336-.012 2.415-.012 2.741 0 .267.18.578.688.48C19.138 20.167 22 16.418 22 12c0-5.523-4.477-10-10-10z"/></svg>
+      GitHub
+    </a>
+    <a href="mailto:kasturideo11@gmail.com" class="sb-link">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+      kasturideo11@gmail.com
+    </a>
+    <a href="https://instagram.com/kasturi__711" target="_blank" class="sb-link">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 1 0 0 12.324 6.162 6.162 0 0 0 0-12.324zM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm6.406-11.845a1.44 1.44 0 1 0 0 2.881 1.44 1.44 0 0 0 0-2.881z"/></svg>
+      kasturi__711
+    </a>
+  </div>
+
+  <div class="sb-rule"></div>
+  <div class="sb-label">Overview</div>
+
+  <div class="sb-stats">
+    <div class="sb-stat"><span class="sb-stat-label">Projects</span><span class="sb-stat-val">6+</span></div>
+    <div class="sb-stat"><span class="sb-stat-label">Hackathon Finals</span><span class="sb-stat-val">3×</span></div>
+    <div class="sb-stat"><span class="sb-stat-label">Best Rank</span><span class="sb-stat-val">4th 🏅</span></div>
+    <div class="sb-stat"><span class="sb-stat-label">Based in</span><span class="sb-stat-val">Pune, India</span></div>
+  </div>
+
+  <a href="#contact" class="sb-cta">Get in Touch</a>
+</aside>
+
+<!-- ═══════════ MAIN ═══════════ -->
+<main class="main">
+
+  <!-- HERO -->
+  <section id="hero">
+    <div class="hero-grid"></div>
+    <div class="hero-glow"></div>
+    <div class="hero-glow2"></div>
+
+    <div class="avail"><div class="avail-dot"></div>Open to opportunities</div>
+
+    <h1 class="hero-name">
+      Kasturi<br>
+      <span class="italic">Deo.</span>
+    </h1>
+
+    <p class="hero-sub">
+      AI Developer building technology-driven solutions that address real-world problems — at the intersection of machine learning and full-stack engineering.
+    </p>
+
+    <div class="hero-tags">
+      <span class="hero-tag">Gemini AI</span>
+      <span class="hero-tag">Flutter</span>
+      <span class="hero-tag">FastAPI</span>
+      <span class="hero-tag">YOLOv8</span>
+      <span class="hero-tag">RAG</span>
+      <span class="hero-tag">XGBoost</span>
+      <span class="hero-tag">Three.js</span>
+      <span class="hero-tag">Supabase</span>
+    </div>
+
+    <div class="hero-actions">
+      <a href="#projects" class="btn-fill">View Work</a>
+      <a href="#contact" class="btn-ghost">
+        Get in touch
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 7h10M8 3l4 4-4 4"/></svg>
+      </a>
+    </div>
+
+    <div class="hero-scroll-hint">
+      <div class="scroll-bar"></div>
+      Scroll
+    </div>
+  </section>
+
+  <!-- MARQUEE -->
+  <div class="marquee">
+    <div class="marquee-inner">
+      <div class="m-item"><span>◆</span>Gemini AI</div><div class="m-item"><span>◆</span>Flutter</div><div class="m-item"><span>◆</span>FastAPI</div><div class="m-item"><span>◆</span>XGBoost</div><div class="m-item"><span>◆</span>YOLOv8</div><div class="m-item"><span>◆</span>React</div><div class="m-item"><span>◆</span>Supabase</div><div class="m-item"><span>◆</span>Three.js</div><div class="m-item"><span>◆</span>PostgreSQL</div><div class="m-item"><span>◆</span>RAG</div><div class="m-item"><span>◆</span>Node.js</div><div class="m-item"><span>◆</span>Firebase</div><div class="m-item"><span>◆</span>OCR · NLP</div><div class="m-item"><span>◆</span>Java · JavaFX</div><div class="m-item"><span>◆</span>Python</div>
+      <div class="m-item"><span>◆</span>Gemini AI</div><div class="m-item"><span>◆</span>Flutter</div><div class="m-item"><span>◆</span>FastAPI</div><div class="m-item"><span>◆</span>XGBoost</div><div class="m-item"><span>◆</span>YOLOv8</div><div class="m-item"><span>◆</span>React</div><div class="m-item"><span>◆</span>Supabase</div><div class="m-item"><span>◆</span>Three.js</div><div class="m-item"><span>◆</span>PostgreSQL</div><div class="m-item"><span>◆</span>RAG</div><div class="m-item"><span>◆</span>Node.js</div><div class="m-item"><span>◆</span>Firebase</div><div class="m-item"><span>◆</span>OCR · NLP</div><div class="m-item"><span>◆</span>Java · JavaFX</div><div class="m-item"><span>◆</span>Python</div>
+    </div>
+  </div>
+
+  <!-- ABOUT -->
+  <section id="about" class="sec">
+    <div class="sec-eye r">About</div>
+    <h2 class="sec-title r d1">Who I am &amp;<br><em>what I build.</em></h2>
+    <div class="about-grid">
+      <div class="about-body r d2">
+        <p>I'm <strong>Kasturi Deo</strong>, an AI and full-stack developer based in Pune, India. I build systems that solve meaningful problems — not just functional code, but thoughtfully engineered products.</p>
+        <p>My work spans healthcare, logistics, education, and finance — from processing <strong>PPG signals via smartphone camera</strong> for personalised nutrition, to <strong>3D cargo load optimisation</strong> for DP World, to <strong>AI-powered stock market analysis</strong>. Each project is grounded in real-world impact.</p>
+        <p>I've competed in national and international hackathons, participated in the Google Solutions Challenge, and continue to build at the edge of what AI makes possible.</p>
+      </div>
+      <div class="about-right r d3">
+        <div>
+          <div class="tag-label">Technical Skills</div>
+          <div class="tag-row">
+            <span class="tag">Python</span><span class="tag">Flutter</span><span class="tag">React</span>
+            <span class="tag">FastAPI</span><span class="tag">Flask</span><span class="tag">Gemini AI</span>
+            <span class="tag">RAG</span><span class="tag">YOLOv8</span><span class="tag">XGBoost</span>
+            <span class="tag">Supabase</span><span class="tag">Firebase</span><span class="tag">Three.js</span>
+            <span class="tag">PostgreSQL</span><span class="tag">Java</span><span class="tag">OCR / NLP</span>
+          </div>
+        </div>
+        <div class="stat-grid">
+          <div class="stat-row"><span class="stat-row-label">Projects Shipped</span><span class="stat-row-val">6+</span></div>
+          <div class="stat-row"><span class="stat-row-label">Hackathon Finals</span><span class="stat-row-val">3×</span></div>
+          <div class="stat-row"><span class="stat-row-label">Best Result</span><span class="stat-row-val">4th Runner-Up</span></div>
+          <div class="stat-row"><span class="stat-row-label">Location</span><span class="stat-row-val">Pune, India 🇮🇳</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROJECTS -->
+  <section id="projects" class="sec">
+    <div class="proj-head">
+      <div>
+        <div class="sec-eye r">Selected Work</div>
+        <h2 class="sec-title r d1">Projects that<br><em>make an impact.</em></h2>
+      </div>
+      <div class="proj-count r d2">06</div>
+    </div>
+
+    <div class="proj-list">
+
+      <!-- 01 NutriSyncAI -->
+      <div class="pcard r">
+        <div class="pcard-bar"></div>
+        <div class="pcard-inner">
+          <div class="pcard-left">
+            <div class="pcard-meta">
+              <span class="pcard-num">01 / 06</span>
+              <span class="badge badge-purple">Hackathon · Finalist</span>
+            </div>
+            <div class="pcard-ctx">VIT HackArena 2026</div>
+            <h3 class="pcard-title">NutriSyncAI</h3>
+            <p class="pcard-desc">An AI-powered personalised nutrition system that captures PPG signals from a smartphone camera, predicts daily caloric needs using XGBoost, and generates tailored meal plans via a Gemini AI agent — a nutrition assistant that truly adapts to your physiology.</p>
+            <div class="pcard-tech">
+              <span class="tech">FastAPI</span><span class="tech">XGBoost</span><span class="tech">Gemini AI</span><span class="tech">Supabase</span><span class="tech">Flutter</span>
+            </div>
+          </div>
+          <div class="pcard-right">
+            <a href="https://github.com/devkasturi/NutriSyncAI_Tech-Titans.git" target="_blank" class="pcard-link">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.477 2 2 6.477 2 12c0 4.42 2.865 8.17 6.839 9.49.5.092.682-.217.682-.482 0-.237-.008-.866-.013-1.7-2.782.603-3.369-1.342-3.369-1.342-.454-1.155-1.11-1.462-1.11-1.462-.908-.62.069-.608.069-.608 1.003.07 1.531 1.03 1.531 1.03.892 1.529 2.341 1.087 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.11-4.555-4.943 0-1.091.39-1.984 1.029-2.683-.103-.253-.446-1.27.098-2.647 0 0 .84-.269 2.75 1.025A9.578 9.578 0 0 1 12 6.836c.85.004 1.705.114 2.504.336 1.909-1.294 2.747-1.025 2.747-1.025.546 1.377.203 2.394.1 2.647.64.699 1.028 1.592 1.028 2.683 0 3.842-2.339 4.687-4.566 4.935.359.309.678.919.678 1.852 0 1.336-.012 2.415-.012 2.741 0 .267.18.578.688.48C19.138 20.167 22 16.418 22 12c0-5.523-4.477-10-10-10z"/></svg>
+              GitHub
+            </a>
+            <a href="https://www.linkedin.com/posts/kasturi-deo-322966330_hackathon-healthcaretech-ai-share-7443345893304508416-hQ_I" target="_blank" class="pcard-link">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 1 1 0-4.124 2.062 2.062 0 0 1 0 4.124zM7.119 20.452H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+              LinkedIn
+            </a>
+          </div>
+        </div>
+        <div class="pcard-arrow"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 10 10 2M10 2H4M10 2v6"/></svg></div>
+      </div>
+
+      <!-- 02 AyuCare -->
+      <div class="pcard r d1">
+        <div class="pcard-bar" style="background:linear-gradient(to bottom,var(--blue),var(--green))"></div>
+        <div class="pcard-inner">
+          <div class="pcard-left">
+            <div class="pcard-meta">
+              <span class="pcard-num">02 / 06</span>
+              <span class="badge badge-purple">Hackathon · Finalist</span>
+            </div>
+            <div class="pcard-ctx">PICT TechFiesta 2026</div>
+            <h3 class="pcard-title">AyuCare</h3>
+            <p class="pcard-desc">An AI-driven early disease detection system using symptom analysis, image-based screening, and data insights. Built for preventive healthcare — enabling faster awareness and smarter clinical decision-making.</p>
+            <div class="pcard-tech">
+              <span class="tech">Flutter</span><span class="tech">Flask</span><span class="tech">Python</span><span class="tech">Firebase</span><span class="tech">Supabase</span><span class="tech">OCR</span><span class="tech">NLP</span><span class="tech">Gemini AI</span>
+            </div>
+          </div>
+          <div class="pcard-right">
+            <a href="https://github.com/SrushTae2430/BuildBots.git" target="_blank" class="pcard-link">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.477 2 2 6.477 2 12c0 4.42 2.865 8.17 6.839 9.49.5.092.682-.217.682-.482 0-.237-.008-.866-.013-1.7-2.782.603-3.369-1.342-3.369-1.342-.454-1.155-1.11-1.462-1.11-1.462-.908-.62.069-.608.069-.608 1.003.07 1.531 1.03 1.531 1.03.892 1.529 2.341 1.087 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.11-4.555-4.943 0-1.091.39-1.984 1.029-2.683-.103-.253-.446-1.27.098-2.647 0 0 .84-.269 2.75 1.025A9.578 9.578 0 0 1 12 6.836c.85.004 1.705.114 2.504.336 1.909-1.294 2.747-1.025 2.747-1.025.546 1.377.203 2.394.1 2.647.64.699 1.028 1.592 1.028 2.683 0 3.842-2.339 4.687-4.566 4.935.359.309.678.919.678 1.852 0 1.336-.012 2.415-.012 2.741 0 .267.18.578.688.48C19.138 20.167 22 16.418 22 12c0-5.523-4.477-10-10-10z"/></svg>
+              GitHub
+            </a>
+            <a href="https://www.linkedin.com/posts/kasturi-deo-322966330_hackathon-ayucare-healthtech-ugcPost-7434265589797445632-Pnj_" target="_blank" class="pcard-link">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 1 1 0-4.124 2.062 2.062 0 0 1 0 4.124zM7.119 20.452H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+              LinkedIn
+            </a>
+          </div>
+        </div>
+        <div class="pcard-arrow"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 10 10 2M10 2H4M10 2v6"/></svg></div>
+      </div>
+
+      <!-- 03 SmartLoad AI -->
+      <div class="pcard r d2">
+        <div class="pcard-bar" style="background:linear-gradient(to bottom,var(--green),var(--blue))"></div>
+        <div class="pcard-inner">
+          <div class="pcard-left">
+            <div class="pcard-meta">
+              <span class="pcard-num">03 / 06</span>
+              <span class="badge badge-green">4th Runner-Up</span>
+            </div>
+            <div class="pcard-ctx">DP World Hackathon @ BITS Pilani, Hyderabad</div>
+            <h3 class="pcard-title">SmartLoad AI</h3>
+            <p class="pcard-desc">AI-powered container loading optimiser reducing unused cargo space, logistics costs, and carbon emissions. Combines real-time cargo scanning via YOLOv8, 3D visualisation with Three.js, and intelligent placement alerts.</p>
+            <div class="pcard-tech">
+              <span class="tech">React</span><span class="tech">Node.js</span><span class="tech">Python</span><span class="tech">YOLOv8</span><span class="tech">Three.js</span><span class="tech">PostgreSQL</span>
+            </div>
+          </div>
+          <div class="pcard-right">
+            <a href="https://github.com/Zahara-tech/DPWH032_LoadLinkAI.git" target="_blank" class="pcard-link">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.477 2 2 6.477 2 12c0 4.42 2.865 8.17 6.839 9.49.5.092.682-.217.682-.482 0-.237-.008-.866-.013-1.7-2.782.603-3.369-1.342-3.369-1.342-.454-1.155-1.11-1.462-1.11-1.462-.908-.62.069-.608.069-.608 1.003.07 1.531 1.03 1.531 1.03.892 1.529 2.341 1.087 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.11-4.555-4.943 0-1.091.39-1.984 1.029-2.683-.103-.253-.446-1.27.098-2.647 0 0 .84-.269 2.75 1.025A9.578 9.578 0 0 1 12 6.836c.85.004 1.705.114 2.504.336 1.909-1.294 2.747-1.025 2.747-1.025.546 1.377.203 2.394.1 2.647.64.699 1.028 1.592 1.028 2.683 0 3.842-2.339 4.687-4.566 4.935.359.309.678.919.678 1.852 0 1.336-.012 2.415-.012 2.741 0 .267.18.578.688.48C19.138 20.167 22 16.418 22 12c0-5.523-4.477-10-10-10z"/></svg>
+              GitHub
+            </a>
+            <a href="https://www.linkedin.com/posts/kasturi-deo-322966330_glad-to-share-that-our-team-secured-4th-runner-up-ugcPost-7453893030773829632-uF0X" target="_blank" class="pcard-link">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 1 1 0-4.124 2.062 2.062 0 0 1 0 4.124zM7.119 20.452H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+              LinkedIn
+            </a>
+          </div>
+        </div>
+        <div class="pcard-arrow"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 10 10 2M10 2H4M10 2v6"/></svg></div>
+      </div>
+
+      <!-- 04 FitLife -->
+      <div class="pcard r d3">
+        <div class="pcard-bar" style="background:linear-gradient(to bottom,#fbbf24,#f87171)"></div>
+        <div class="pcard-inner">
+          <div class="pcard-left">
+            <div class="pcard-meta">
+              <span class="pcard-num">04 / 06</span>
+              <span class="badge badge-amber">College · DBMS</span>
+            </div>
+            <div class="pcard-ctx">Mini Project — Database Management Systems</div>
+            <h3 class="pcard-title">FitLife</h3>
+            <p class="pcard-desc">A JavaFX and MySQL gym management application handling member registration, plan management, trainer allocation, attendance, and payments — with secure access control and real-time operational insights.</p>
+            <div class="pcard-tech">
+              <span class="tech">Java</span><span class="tech">JavaFX</span><span class="tech">MySQL</span>
+            </div>
+          </div>
+          <div class="pcard-right">
+            <a href="https://github.com/devkasturi/GymManagementSystem.git" target="_blank" class="pcard-link">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.477 2 2 6.477 2 12c0 4.42 2.865 8.17 6.839 9.49.5.092.682-.217.682-.482 0-.237-.008-.866-.013-1.7-2.782.603-3.369-1.342-3.369-1.342-.454-1.155-1.11-1.462-1.11-1.462-.908-.62.069-.608.069-.608 1.003.07 1.531 1.03 1.531 1.03.892 1.529 2.341 1.087 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.11-4.555-4.943 0-1.091.39-1.984 1.029-2.683-.103-.253-.446-1.27.098-2.647 0 0 .84-.269 2.75 1.025A9.578 9.578 0 0 1 12 6.836c.85.004 1.705.114 2.504.336 1.909-1.294 2.747-1.025 2.747-1.025.546 1.377.203 2.394.1 2.647.64.699 1.028 1.592 1.028 2.683 0 3.842-2.339 4.687-4.566 4.935.359.309.678.919.678 1.852 0 1.336-.012 2.415-.012 2.741 0 .267.18.578.688.48C19.138 20.167 22 16.418 22 12c0-5.523-4.477-10-10-10z"/></svg>
+              GitHub
+            </a>
+          </div>
+        </div>
+        <div class="pcard-arrow"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 10 10 2M10 2H4M10 2v6"/></svg></div>
+      </div>
+
+      <!-- 05 SkillSetGo -->
+      <div class="pcard r d4">
+        <div class="pcard-bar" style="background:linear-gradient(to bottom,var(--blue),var(--accent))"></div>
+        <div class="pcard-inner">
+          <div class="pcard-left">
+            <div class="pcard-meta">
+              <span class="pcard-num">05 / 06</span>
+              <span class="badge badge-blue">Google Solutions Challenge</span>
+            </div>
+            <div class="pcard-ctx">GDG On Campus — Google Solutions Challenge 2025</div>
+            <h3 class="pcard-title">SkillSetGo</h3>
+            <p class="pcard-desc">An AI platform bridging the gap between student potential and industry demands — through resume analysis, skill gap detection, personalised learning paths, and career-aligned recommendations powered by Gemini AI and Retrieval-Augmented Generation.</p>
+            <div class="pcard-tech">
+              <span class="tech">Flutter</span><span class="tech">Flask</span><span class="tech">PostgreSQL</span><span class="tech">pgvector</span><span class="tech">Gemini AI</span><span class="tech">JWT</span><span class="tech">OCR</span><span class="tech">RAG</span>
+            </div>
+          </div>
+          <div class="pcard-right">
+            <a href="https://github.com/devkasturi/SkillSetGo.git" target="_blank" class="pcard-link">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.477 2 2 6.477 2 12c0 4.42 2.865 8.17 6.839 9.49.5.092.682-.217.682-.482 0-.237-.008-.866-.013-1.7-2.782.603-3.369-1.342-3.369-1.342-.454-1.155-1.11-1.462-1.11-1.462-.908-.62.069-.608.069-.608 1.003.07 1.531 1.03 1.531 1.03.892 1.529 2.341 1.087 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.11-4.555-4.943 0-1.091.39-1.984 1.029-2.683-.103-.253-.446-1.27.098-2.647 0 0 .84-.269 2.75 1.025A9.578 9.578 0 0 1 12 6.836c.85.004 1.705.114 2.504.336 1.909-1.294 2.747-1.025 2.747-1.025.546 1.377.203 2.394.1 2.647.64.699 1.028 1.592 1.028 2.683 0 3.842-2.339 4.687-4.566 4.935.359.309.678.919.678 1.852 0 1.336-.012 2.415-.012 2.741 0 .267.18.578.688.48C19.138 20.167 22 16.418 22 12c0-5.523-4.477-10-10-10z"/></svg>
+              GitHub
+            </a>
+            <a href="https://www.linkedin.com/posts/kasturi-deo-322966330_gdgoncampus-solutionchallenge2025-skillsetgo-share-7358556103237931009-gM6P" target="_blank" class="pcard-link">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 1 1 0-4.124 2.062 2.062 0 0 1 0 4.124zM7.119 20.452H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+              LinkedIn
+            </a>
+          </div>
+        </div>
+        <div class="pcard-arrow"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 10 10 2M10 2H4M10 2v6"/></svg></div>
+      </div>
+
+      <!-- 06 TradeCortex -->
+      <div class="pcard r d5">
+        <div class="pcard-bar" style="background:linear-gradient(to bottom,#6ee7b7,#7dd3fc)"></div>
+        <div class="pcard-inner">
+          <div class="pcard-left">
+            <div class="pcard-meta">
+              <span class="pcard-num">06 / 06</span>
+              <span class="badge badge-amber">College Project</span>
+            </div>
+            <div class="pcard-ctx">Academic Project</div>
+            <h3 class="pcard-title">TradeCortex</h3>
+            <p class="pcard-desc">An AI-based stock market analyser combining price prediction, sentiment analysis, and risk scoring to generate intelligent investment recommendations — converting raw market data into actionable financial intelligence.</p>
+            <div class="pcard-tech">
+              <span class="tech">Python</span><span class="tech">HTML</span>
+            </div>
+          </div>
+          <div class="pcard-right">
+            <a href="https://github.com/devkasturi/TradeCortexAI" target="_blank" class="pcard-link">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.477 2 2 6.477 2 12c0 4.42 2.865 8.17 6.839 9.49.5.092.682-.217.682-.482 0-.237-.008-.866-.013-1.7-2.782.603-3.369-1.342-3.369-1.342-.454-1.155-1.11-1.462-1.11-1.462-.908-.62.069-.608.069-.608 1.003.07 1.531 1.03 1.531 1.03.892 1.529 2.341 1.087 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.11-4.555-4.943 0-1.091.39-1.984 1.029-2.683-.103-.253-.446-1.27.098-2.647 0 0 .84-.269 2.75 1.025A9.578 9.578 0 0 1 12 6.836c.85.004 1.705.114 2.504.336 1.909-1.294 2.747-1.025 2.747-1.025.546 1.377.203 2.394.1 2.647.64.699 1.028 1.592 1.028 2.683 0 3.842-2.339 4.687-4.566 4.935.359.309.678.919.678 1.852 0 1.336-.012 2.415-.012 2.741 0 .267.18.578.688.48C19.138 20.167 22 16.418 22 12c0-5.523-4.477-10-10-10z"/></svg>
+              GitHub
+            </a>
+          </div>
+        </div>
+        <div class="pcard-arrow"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 10 10 2M10 2H4M10 2v6"/></svg></div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section id="contact" class="sec" style="background:var(--bg2)">
+    <div class="contact-glow"></div>
+    <div class="contact-inner">
+      <div class="sec-eye r" style="justify-content:center">Contact</div>
+      <h2 class="sec-title r d1" style="text-align:center">Let's build something<br><em>remarkable together.</em></h2>
+      <div style="text-align:center">
+        <a href="mailto:kasturideo11@gmail.com" class="contact-email r d2">kasturideo11@gmail.com</a>
+      </div>
+      <div class="contact-socials r d3">
+        <a href="https://www.linkedin.com/in/kasturi-deo-322966330" target="_blank" class="soc-btn">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 1 1 0-4.124 2.062 2.062 0 0 1 0 4.124zM7.119 20.452H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+          LinkedIn
+        </a>
+        <a href="https://github.com/devkasturi" target="_blank" class="soc-btn">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.477 2 2 6.477 2 12c0 4.42 2.865 8.17 6.839 9.49.5.092.682-.217.682-.482 0-.237-.008-.866-.013-1.7-2.782.603-3.369-1.342-3.369-1.342-.454-1.155-1.11-1.462-1.11-1.462-.908-.62.069-.608.069-.608 1.003.07 1.531 1.03 1.531 1.03.892 1.529 2.341 1.087 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.11-4.555-4.943 0-1.091.39-1.984 1.029-2.683-.103-.253-.446-1.27.098-2.647 0 0 .84-.269 2.75 1.025A9.578 9.578 0 0 1 12 6.836c.85.004 1.705.114 2.504.336 1.909-1.294 2.747-1.025 2.747-1.025.546 1.377.203 2.394.1 2.647.64.699 1.028 1.592 1.028 2.683 0 3.842-2.339 4.687-4.566 4.935.359.309.678.919.678 1.852 0 1.336-.012 2.415-.012 2.741 0 .267.18.578.688.48C19.138 20.167 22 16.418 22 12c0-5.523-4.477-10-10-10z"/></svg>
+          GitHub
+        </a>
+        <a href="https://instagram.com/kasturi__711" target="_blank" class="soc-btn">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 1 0 0 12.324 6.162 6.162 0 0 0 0-12.324zM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm6.406-11.845a1.44 1.44 0 1 0 0 2.881 1.44 1.44 0 0 0 0-2.881z"/></svg>
+          Instagram
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <span>© 2026 Kasturi Deo. All rights reserved.</span>
+    <span>Pune, Maharashtra, India</span>
+    <a href="https://github.com/devkasturi" target="_blank">github.com/devkasturi</a>
+  </footer>
+
+</main>
+
+<script>
+// Cursor
+const cur=document.getElementById('cur'),ring=document.getElementById('cur-ring');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cur.style.left=mx+'px';cur.style.top=my+'px';});
+(function loop(){rx+=(mx-rx)*.12;ry+=(my-ry)*.12;ring.style.left=rx+'px';ring.style.top=ry+'px';requestAnimationFrame(loop);})();
+document.querySelectorAll('a,button').forEach(el=>{
+  el.addEventListener('mouseenter',()=>{cur.style.width='16px';cur.style.height='16px';ring.style.width='44px';ring.style.height='44px';});
+  el.addEventListener('mouseleave',()=>{cur.style.width='8px';cur.style.height='8px';ring.style.width='30px';ring.style.height='30px';});
+});
+
+// Scroll reveal
+const io=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('on');io.unobserve(e.target);}});
+},{threshold:0.07});
+document.querySelectorAll('.r').forEach(el=>io.observe(el));
+
+// Active sidebar nav
+const sio=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      document.querySelectorAll('.sb-nav a').forEach(a=>a.classList.remove('active'));
+      const a=document.querySelector(`.sb-nav a[href="#${e.target.id}"]`);
+      if(a)a.classList.add('active');
+    }
+  });
+},{threshold:0.3});
+document.querySelectorAll('section[id]').forEach(s=>sio.observe(s));
+
+// Mobile menu
+const mobBtn=document.getElementById('mobBtn'),mobMenu=document.getElementById('mobMenu');
+mobBtn.addEventListener('click',()=>mobMenu.classList.toggle('open'));
+function closeMob(){mobMenu.classList.remove('open');}
+</script>
+</body>
+</html>
